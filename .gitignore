@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 .env
 .env.*
 !.env.example
@@ -23,3 +24,30 @@ npm-debug.log*
 .vscode/*
 !.vscode/extensions.json
 *.swp
+=======
+.env
+.env.*
+!.env.example
+
+node_modules/
+dist/
+dist-ssr/
+*.local
+*.tsbuildinfo
+coverage/
+
+server/bin/
+server/tmp/
+*.exe
+*.test
+*.out
+
+*.log
+npm-debug.log*
+
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+>>>>>>> e8c066f (add Ollama gateway with layered architecture)
