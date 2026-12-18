@@ -84,7 +84,7 @@ services:
         condition: service_healthy
     environment:
       APP_ENV: ${APP_ENV:-dev}
-      PORT: "3001"
+      SERVER_PORT: "3001"
       PG_HOST: db
       PG_PORT: "5432"
       PG_USER: ${PG_USER}
@@ -95,6 +95,7 @@ services:
       OLLAMA_URL: ${DOCKER_OLLAMA_URL:-http://ollama:11434}
       DEFAULT_MODEL: ${DEFAULT_MODEL:-gemma3:4b}
       MAX_CONCURRENCY: ${MAX_CONCURRENCY:-2}
+      REQUEST_TIMEOUT: ${REQUEST_TIMEOUT:-300}
     volumes:
       - ./server:/app
     ports:
