@@ -2,11 +2,11 @@ package middleware
 
 import (
 	"errors"
-	"log"
 
 	"github.com/gofiber/fiber/v2"
 
 	"github.com/nantapop-kj/coco-ai/server/internal/helper"
+	"github.com/nantapop-kj/coco-ai/server/internal/logger"
 )
 
 func ErrorHandler(c *fiber.Ctx, err error) error {
@@ -18,7 +18,7 @@ func ErrorHandler(c *fiber.Ctx, err error) error {
 	} else if errors.As(err, &fe) {
 		status, msg = fe.Code, fe.Message
 	} else {
-		log.Printf("unhandled error on %s %s: %v", c.Method(), c.Path(), err)
+		logger.Failed("unhandled error", err)
 	}
 
 	return helper.Fail(c, status, msg)

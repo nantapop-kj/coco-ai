@@ -1,10 +1,12 @@
 package config
 
 import (
-	"log"
+	"fmt"
 	"os"
 	"strconv"
 	"strings"
+
+	"github.com/nantapop-kj/coco-ai/server/internal/logger"
 )
 
 func GetEnv(key, fallback string) string {
@@ -21,7 +23,7 @@ func GetEnvInt(key string, fallback int) int {
 	}
 	n, err := strconv.Atoi(v)
 	if err != nil {
-		log.Printf("config: invalid int for %s=%q, using default %d", key, v, fallback)
+		logger.Failed("invalid config value, using default", fmt.Errorf("%s: %w", key, err))
 		return fallback
 	}
 	return n
@@ -34,7 +36,7 @@ func GetEnvFloat(key string, fallback float64) float64 {
 	}
 	f, err := strconv.ParseFloat(v, 64)
 	if err != nil {
-		log.Printf("config: invalid float for %s=%q, using default %v", key, v, fallback)
+		logger.Failed("invalid config value, using default", fmt.Errorf("%s: %w", key, err))
 		return fallback
 	}
 	return f
@@ -47,7 +49,7 @@ func GetEnvBool(key string, fallback bool) bool {
 	}
 	b, err := strconv.ParseBool(v)
 	if err != nil {
-		log.Printf("config: invalid bool for %s=%q, using default %t", key, v, fallback)
+		logger.Failed("invalid config value, using default", fmt.Errorf("%s: %w", key, err))
 		return fallback
 	}
 	return b

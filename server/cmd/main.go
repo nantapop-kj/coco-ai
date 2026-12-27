@@ -2,7 +2,6 @@ package main
 
 import (
 	"context"
-	"log"
 	"os"
 	"os/signal"
 	"syscall"
@@ -11,6 +10,7 @@ import (
 	"github.com/gofiber/fiber/v2/middleware/recover"
 
 	"github.com/nantapop-kj/coco-ai/server/internal/bootstrap"
+	"github.com/nantapop-kj/coco-ai/server/internal/logger"
 	"github.com/nantapop-kj/coco-ai/server/internal/middleware"
 	"github.com/nantapop-kj/coco-ai/server/internal/routes"
 )
@@ -18,7 +18,7 @@ import (
 func main() {
 	deps, err := bootstrap.InitDependencies(context.Background())
 	if err != nil {
-		log.Fatal(err)
+		logger.Fatal("failed to initialize dependencies", err)
 	}
 	defer deps.Close()
 
@@ -35,23 +35,20 @@ func main() {
 
 	routes.Register(app, deps.Handlers)
 
+	app.Hooks().OnListen(func(ld fiber.ListenData) error {
+		logger.Success("server started at port " + ld.Port)
+		return nil
+	})
+
 	go func() {
 		quit := make(chan os.Signal, 1)
 		signal.Notify(quit, os.Interrupt, syscall.SIGTERM)
 		<-quit
-		log.Println("shutting down...")
+		logger.Info("shutting down")
 		_ = app.Shutdown()
 	}()
 
-	log.Printf("%s [%s] listening on %s (ollama=%s, default model=%s)",
-		cfg.AppName,
-		cfg.AppEnv,
-		addr,
-		cfg.Ollama.URL,
-		cfg.Ollama.DefaultModel,
-	)
-
 	if err := app.Listen(addr); err != nil {
-		log.Println(err)
+		logger.Failed("server failed to start", err)
 	}
 }

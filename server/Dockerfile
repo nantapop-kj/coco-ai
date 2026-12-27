@@ -15,4 +15,4 @@ COPY server/ ./
 
 EXPOSE 3001
 
-CMD ["go", "run", "."]
+ENTRYPOINT ["tail", "-f", "/dev/null"]

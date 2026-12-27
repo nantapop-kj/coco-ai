@@ -38,7 +38,9 @@ type PostgresConfig struct {
 }
 
 func Load() *Config {
-	_ = godotenv.Load()
+	for _, f := range []string{".env", "../.env"} {
+		_ = godotenv.Load(f)
+	}
 
 	appEnv := enums.AppEnv(GetEnv("APP_ENV", string(enums.EnvDev)))
 

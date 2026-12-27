@@ -3,12 +3,12 @@ package bootstrap
 import (
 	"context"
 	"database/sql"
-	"log"
 
 	"github.com/nantapop-kj/coco-ai/server/internal/config"
 	"github.com/nantapop-kj/coco-ai/server/internal/db"
 	"github.com/nantapop-kj/coco-ai/server/internal/handler"
 	"github.com/nantapop-kj/coco-ai/server/internal/httpclient"
+	"github.com/nantapop-kj/coco-ai/server/internal/logger"
 	"github.com/nantapop-kj/coco-ai/server/internal/repository"
 	"github.com/nantapop-kj/coco-ai/server/internal/routes"
 	"github.com/nantapop-kj/coco-ai/server/internal/service"
@@ -27,7 +27,7 @@ func InitDependencies(ctx context.Context) (*Dependencies, error) {
 	if err != nil {
 		return nil, err
 	}
-	log.Println("postgres connected")
+	logger.Success("postgres connected")
 
 	llm := repository.NewOllamaRepository(
 		cfg.Ollama.URL,
@@ -47,7 +47,7 @@ func InitDependencies(ctx context.Context) (*Dependencies, error) {
 func (d *Dependencies) Close() {
 	if d.DB != nil {
 		if err := d.DB.Close(); err != nil {
-			log.Printf("db: close: %v", err)
+			logger.Failed("failed to close database", err)
 		}
 	}
 }

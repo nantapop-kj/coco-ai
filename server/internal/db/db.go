@@ -3,15 +3,17 @@ package db
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"fmt"
-	"log"
 	"net"
 	"net/url"
 	"time"
 
+	"github.com/jackc/pgx/v5/pgconn"
 	_ "github.com/jackc/pgx/v5/stdlib"
 
 	"github.com/nantapop-kj/coco-ai/server/internal/config"
+	"github.com/nantapop-kj/coco-ai/server/internal/logger"
 )
 
 const (
@@ -28,7 +30,7 @@ func Connect(ctx context.Context, cfg config.PostgresConfig) (*sql.DB, error) {
 	conn.SetMaxIdleConns(5)
 	conn.SetConnMaxIdleTime(5 * time.Minute)
 
-	if err := waitReady(ctx, conn, cfg.ConnectTimeout); err != nil {
+	if err := waitReady(ctx, conn, cfg.Database, cfg.ConnectTimeout); err != nil {
 		_ = conn.Close()
 		return nil, err
 	}
@@ -36,29 +38,46 @@ func Connect(ctx context.Context, cfg config.PostgresConfig) (*sql.DB, error) {
 	return conn, nil
 }
 
-func waitReady(ctx context.Context, conn *sql.DB, timeout time.Duration) error {
+func waitReady(ctx context.Context, conn *sql.DB, database string, timeout time.Duration) error {
+	msg := "failed to connect to database:" + database
+
 	ctx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
 
-	for attempt := 1; ; attempt++ {
+	for {
 		pctx, pcancel := context.WithTimeout(ctx, pingTimeout)
 		err := conn.PingContext(pctx)
 		pcancel()
 		if err == nil {
-			if attempt > 1 {
-				log.Printf("db: connected after %d attempts", attempt)
-			}
 			return nil
 		}
 
-		log.Printf("db: not ready (attempt %d): %v", attempt, err)
+		logger.Failed(msg, nil)
 
 		select {
 		case <-ctx.Done():
-			return fmt.Errorf("db: gave up after %s: %w", timeout, err)
+			return fmt.Errorf("%s: %w", msg, rootCause(err))
 		case <-time.After(retryInterval):
 		}
 	}
+}
+
+func rootCause(err error) error {
+	var pgErr *pgconn.PgError
+	if errors.As(err, &pgErr) {
+		return errors.New(pgErr.Message)
+	}
+
+	var opErr *net.OpError
+	if errors.As(err, &opErr) && opErr.Err != nil {
+		return opErr.Err
+	}
+
+	if errors.Is(err, context.DeadlineExceeded) {
+		return errors.New("timeout")
+	}
+
+	return err
 }
 
 func dsn(cfg config.PostgresConfig) string {
