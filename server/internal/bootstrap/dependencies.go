@@ -34,11 +34,13 @@ func InitDependencies(ctx context.Context) (*Dependencies, error) {
 		httpclient.New(cfg.Ollama.RequestTimeout),
 	)
 	gateway := service.NewGatewayService(llm, cfg.Ollama.DefaultModel)
+	health := service.NewHealthService(llm, cfg.Queue.MaxConcurrency)
 
 	return &Dependencies{
 		Config: cfg,
 		DB:     database,
 		Handlers: routes.Handlers{
+			Health:  handler.NewHealthHandler(health),
 			Gateway: handler.NewGatewayHandler(gateway),
 		},
 	}, nil

@@ -3,6 +3,8 @@ package repository
 import (
 	"bytes"
 	"context"
+	"encoding/json"
+	"fmt"
 	"io"
 	"net/http"
 
@@ -43,4 +45,23 @@ func (r *ollamaRepository) Send(ctx context.Context, method, path string, body [
 		ContentType: resp.Header.Get("Content-Type"),
 		Body:        resp.Body,
 	}, nil
+}
+
+func (r *ollamaRepository) Version(ctx context.Context) (string, error) {
+	resp, err := r.Send(ctx, http.MethodGet, "/api/version", nil)
+	if err != nil {
+		return "", err
+	}
+	defer resp.Body.Close()
+
+	if resp.StatusCode != http.StatusOK {
+		return "", fmt.Errorf("ollama returned status %d", resp.StatusCode)
+	}
+
+	var v dto.OllamaVersion
+	if err := json.NewDecoder(resp.Body).Decode(&v); err != nil {
+		return "", err
+	}
+
+	return v.Version, nil
 }

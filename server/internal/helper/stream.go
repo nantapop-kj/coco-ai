@@ -13,7 +13,6 @@ func UpstreamSSE(c *fiber.Ctx, resp *dto.UpstreamResponse, onDone func()) error 
 	c.Status(resp.StatusCode)
 	c.Set(fiber.HeaderContentType, "text/event-stream")
 	c.Set(fiber.HeaderCacheControl, "no-cache")
-	c.Set(fiber.HeaderConnection, "keep-alive")
 	c.Set("X-Accel-Buffering", "no")
 
 	c.Context().SetBodyStreamWriter(func(w *bufio.Writer) {

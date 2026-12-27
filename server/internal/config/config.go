@@ -17,6 +17,11 @@ type Config struct {
 
 	Ollama   OllamaConfig
 	Postgres PostgresConfig
+	Queue    QueueConfig
+}
+
+type QueueConfig struct {
+	MaxConcurrency int
 }
 
 type OllamaConfig struct {
@@ -54,6 +59,10 @@ func Load() *Config {
 			URL:            strings.TrimRight(GetEnv("OLLAMA_URL", ""), "/"),
 			DefaultModel:   GetEnv("DEFAULT_MODEL", ""),
 			RequestTimeout: time.Duration(GetEnvInt("REQUEST_TIMEOUT", 300)) * time.Second,
+		},
+
+		Queue: QueueConfig{
+			MaxConcurrency: GetEnvInt("MAX_CONCURRENCY", 2),
 		},
 
 		Postgres: PostgresConfig{

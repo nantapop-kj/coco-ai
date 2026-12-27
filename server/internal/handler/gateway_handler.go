@@ -20,6 +20,7 @@ func NewGatewayHandler(svc iservice.GatewayService) ihandler.GatewayHandler {
 
 func (h *gatewayHandler) CreateChatCompletion(c *fiber.Ctx) error {
 	ctx, cancel := context.WithCancel(context.Background())
+	helper.CancelOnDisconnect(c, cancel)
 
 	resp, stream, err := h.svc.CreateChatCompletion(ctx, c.Body())
 	if err != nil {
@@ -38,6 +39,7 @@ func (h *gatewayHandler) CreateChatCompletion(c *fiber.Ctx) error {
 func (h *gatewayHandler) CreateEmbedding(c *fiber.Ctx) error {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
+	helper.CancelOnDisconnect(c, cancel)
 
 	resp, err := h.svc.CreateEmbedding(ctx, c.Body())
 	if err != nil {

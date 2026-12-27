@@ -11,6 +11,7 @@ import (
 	"github.com/gofiber/fiber/v2"
 
 	"github.com/nantapop-kj/coco-ai/server/internal/dto"
+	"github.com/nantapop-kj/coco-ai/server/internal/enums"
 )
 
 const (
@@ -46,14 +47,15 @@ func UpstreamResponseJSON(c *fiber.Ctx, resp *dto.UpstreamResponse) error {
 
 func UpstreamJSON(c *fiber.Ctx, status int, data []byte) error {
 	if status >= 400 {
-		return Fail(c, status, upstreamMessage(data))
+		return NewError(status, enums.ErrUpstreamError, upstreamMessage(data))
 	}
 
 	if !json.Valid(data) {
 		return BadGateway(msgUpstreamInvalidJSON)
 	}
 
-	return OK(c, json.RawMessage(data))
+	c.Set(fiber.HeaderContentType, fiber.MIMEApplicationJSON)
+	return c.Status(status).Send(data)
 }
 
 func upstreamMessage(data []byte) string {
